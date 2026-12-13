@@ -62,8 +62,7 @@ canvas{display:block;touch-action:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
+const FIREBASE={
   apiKey: "AIzaSyBMrdS7TXMRVSrbZBcDYLdCA9ympWxw6Rw",
   authDomain: "craft-448c0.firebaseapp.com",
   databaseURL: "https://craft-448c0-default-rtdb.firebaseio.com",
@@ -73,7 +72,6 @@ const firebaseConfig = {
   appId: "1:949898043448:web:e1510893cd331d781686cd",
   measurementId: "G-4D6T267RV7"
 };
-const FIREBASE={apiKey:"PASTE",authDomain:"PASTE",databaseURL:"PASTE",projectId:"PASTE",appId:"PASTE"};
 let net=null,dirty=false,syncT=0,guardT=0,metaT=0;
 const guest=()=>net&&!net.host;
 async function connect(code){if(FIREBASE.apiKey=='PASTE')throw Error('Add your Firebase config in index.html first.');if(!firebase.apps.length)firebase.initializeApp(FIREBASE);const u=(await firebase.auth().signInAnonymously()).user.uid;return{uid:u,code,ref:firebase.database().ref('rooms/'+code),pl:{},av:{}}}
