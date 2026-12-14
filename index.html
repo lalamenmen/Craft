@@ -642,4 +642,74 @@ function fset(q,r,L,v){const k=q+','+r+','+L;save.v[k]=v;if(net)net.ref.child('v
 function fpush(q,r,L){const k=q+','+r+','+L;if(!fq.has(k)){fq.add(k);flow.push([q,r,L])}}
 function fside(q,r,L,w){const b=block(q,r,L-1);return b>0&&!(isF(b)&&isW(b)==w&&!fsrc(b))}
 function fneed(q,r,L,w){const u=block(q,r,L+1);if(isF(u)&&isW(u)==w)return w?4:3;let n=0;for(const[a,b]of NB){const t=block(q+a,r+b,L);if(isF(t)&&isW(t)==w&&flv(t)>1&&fside(q+a,r+b,L,w))n=Math.max(n,flv(t)-1)}return n}
-function fdrain(l){let g=0;while(l.length&&g++<4000){const[q,r,L]=l.pop(),t=block(q,r,L);if(!isF(t)||fsrc(t))continue;const w=isW(t),n=fneed(q,r,L,w);if
+function fdrain(l){let g=0;while(l.length&&g++<4000){const[q,r,L]=l.pop(),t=block(q,r,L);if(!isF(t)||fsrc(t))continue;const w=isW(t),n=fneed(q,r,L,w);if(n>=flv(t))continue;fset(q,r,L,n?(w?60:70)+n:0);const c=[[q,r,L+1],[q,r,L-1],...NB.map(([a,b])=>[q+a,r+b,L])];l.push(...c);fpush(q,r,L);for(const x of c)fpush(...x)}}
+function fnear(q,r,L){const c=[[q,r,L],[q,r,L+1],[q,r,L-1],...NB.map(([a,b])=>[q+a,r+b,L])];fdrain(c.slice());for(const x of c)fpush(...x)}
+function fmeet(q,r,L,w){return[[q,r,L+1],[q,r,L-1],...NB.map(([a,b])=>[q+a,r+b,L])].some(x=>{const t=block(...x);return isF(t)&&isW(t)!=w})}
+function fput(q,r,L,w,lv){if(L<-19)return;if(fmeet(q,r,L,w)){fset(q,r,L,2);return fnear(q,r,L)}fset(q,r,L,(w?60:70)+lv);fpush(q,r,L)}
+function psrc(q,r,L,w){fset(q,r,L,fmeet(q,r,L,w)?2:w?40:41);fnear(q,r,L)}
+function spread(q,r,L){const t=block(q,r,L);if(!isF(t)||L<-19)return;const w=isW(t),lv=flv(t),mx=w?4:3,bl=block(q,r,L-1);
+if(!bl||isF(bl)&&isW(bl)==w&&!fsrc(bl)&&flv(bl)<mx)return fput(q,r,L-1,w,mx);
+if(lv>1&&fside(q,r,L,w))for(const[a,b]of NB){const u=block(q+a,r+b,L);if(!u||isF(u)&&isW(u)==w&&!fsrc(u)&&flv(u)<lv-1)fput(q+a,r+b,L,w,lv-1)}}
+/*FLUID_END*/
+Object.assign(BL,{40:[0,0x2f8fe0],41:[0,0xff6a10]});for(let i=1;i<5;i++)BL[60+i]=[0,0x2f8fe0];for(let i=1;i<4;i++)BL[70+i]=[0,0xff6a10];
+Object.assign(NAMES,{bucket:'Bucket',wbucket:'Water bucket',lbucket:'Lava bucket'});
+const pail=c=>`9aa0bc 6 11 26 11 23 29 9 29|${c} 16 11 10|d0d4e8 6 10 20 3|5e5878 7 17 18 2|5e5878 8 24 16 2|d0d4e8 7 11 12 2 20 2 25 11 23 11 19 4 13 4 9 11`;
+Object.assign(ART,{bucket:pail('34304a'),wbucket:pail('2f8fe0'),lbucket:pail('ff6a10')});Object.assign(IC,{bucket:1,wbucket:1,lbucket:1});
+REC.push(['bucket',1,{iron:3},1]);
+function tuft(t,q,r){for(let i=0;i<7;i++){const x=hash(q,i,8)*.7-.35,z=hash(r,i,8)*.7-.35,h=.12+hash(i,q+r,3)*.16;part(t,cone,i%2?0x55b080:0x7ccf8e,x,h/2,z,.035,h,.035).rotation.z=x*.6}
+if(hash(q,r,11)<.35){const c=hash(q,r,12)<.5?0xff8fb8:0xfff3b0;part(t,G.b,0x3c8f6a,.1,.13,.05,.025,.26,.025);for(let i=0;i<5;i++)part(t,G.s,c,.1+Math.cos(i*1.26)*.055,.27,.05+Math.sin(i*1.26)*.055,.045,.025,.045);part(t,G.s,0xffb347,.1,.29,.05,.035,.035,.035,1)}}
+function model(g,o,q,r,k){const n=i=>hash(q+i,r-i,17),B=(x,y,z,a,b,c,col,gl)=>part(g,G.b,col,x,y,z,a,b,c,gl),O=(x,y,z,a,b,c,col,gl)=>{const m=part(g,G.s,col,x,y,z,a,b,c,gl);m.rotation.set(x*5,y*7,z*3);return m},C=(x,y,z,a,h,col,gl)=>part(g,cone,col,x,y,z,a,h,a,gl),P=(y,a,h,col,gl)=>part(g,hex,col,0,y,0,a,h,a,gl),four=f=>{for(const x of[-1,1])for(const z of[-1,1])f(x,z)},W=0x8a5a3a,D=0x4a2f24,S=0x8d86a8,Y=0xffd34d;
+if(o==1){P(.25,.3,.5,0xd8c7ff);P(.72,.21,.5,0xc4b0f0);for(let i=0;i<5;i++){const a=i*1.26+n(1);C(Math.cos(a)*.14,.08,Math.sin(a)*.14,.07,.3,0xc4b0f0).rotation.set(Math.sin(a)*1.3,0,-Math.cos(a)*1.3)}
+[[.55,.95,0x6f45b8],[.45,1.3,0x8d5fd3],[.34,1.62,0xa97fee],[.2,1.9,0xc8a8ff]].forEach(([a,y,c],i)=>C(0,y,0,a,.55,c).rotation.y=i*.52+n(2));for(let i=0;i<4;i++)O(Math.cos(i*1.7)*.33,.85+n(i)*.55,Math.sin(i*1.7)*.33,.06,.08,.06,0x9ff0ff,1)}
+if(o==2||o==3){O(0,.26,0,.4,.36,.38,0x77738f);O(.3,.15,.14,.22,.2,.22,0x8d89a8);O(-.26,.13,-.18,.2,.17,.2,0x5f5b78);O(-.08,.53,.04,.2,.12,.2,0x9a96b4);O(.06,.6,0,.14,.05,.14,0x5f8a6a);if(o==3)for(let i=0;i<5;i++){const a=i*1.26,c=C(Math.cos(a)*.2,.55+(i?0:.2),Math.sin(a)*.2,.09,i?.42:.75,i%2?0x6fd8ee:0xbff6ff,1);c.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5)}}
+if(o==4||o==38){for(let i=0;i<3;i++){const x=(i-1)*.2,y=.3+n(i)*.2,z=(n(i+3)-.5)*.3;B(x,y/2,z,.04,y,.04,0x3c8f6a);O(x+.07,y*.45,z,.09,.02,.05,0x55b080);for(let j=0;j<6;j++)O(x+Math.cos(j*1.05)*.09,y,z+Math.sin(j*1.05)*.09,.065,.035,.065,0xffb347,1);O(x,y+.03,z,.05,.05,.05,0xfff3b0,1)}}
+if(o==5){P(.06,.55,.12,0x4a4266);B(0,.55,0,.1,.95,.1,D);P(1.04,.45,.07,0x3b3355);four((x,z)=>B(x*.14,1.25,z*.14,.035,.38,.035,0x3b3355));O(0,1.23,0,.13,.17,.13,0xffd27a,1);C(0,1.55,0,.27,.22,0x3b3355);O(0,1.7,0,.05,.05,.05,Y,1)}
+if(o==6){B(0,.48,0,.86,.12,.66,0xc08a58);for(const x of[-.22,.22])B(x,.545,0,.02,.01,.66,D);four((x,z)=>B(x*.34,.21,z*.24,.1,.42,.1,W));B(0,.18,0,.7,.07,.5,D);B(-.2,.6,-.1,.3,.09,.18,0x8b879f);B(.22,.57,.1,.05,.05,.4,D);B(.22,.6,.29,.22,.09,.09,0xd0d4e8);C(.3,.66,-.2,.07,.22,0xffb347,1)}
+if(o==9||o==17){const c=o==17?0x4a6a8a:guarded(k)?0x7a2f45:W;B(0,.2,0,.76,.38,.5,c);B(0,.43,0,.76,.1,.5,c);B(0,.52,0,.7,.1,.4,c);for(const x of[-.34,0,.34])B(x,.32,0,.07,.5,.53,Y,x==0?0:1);B(0,.36,.27,.14,.16,.04,Y,1);B(0,.34,.3,.04,.07,.01,D);four((x,z)=>O(x*.34,.05,z*.22,.07,.07,.07,D))}
+if(o==10){const t=1+hash(q,r,4)*1.6;P(.08,.62,.16,0x5e5878);for(let i=0,y=.16;y<t;i++,y+=.34)B((n(i)-.5)*.05,y+.17,0,.42,.32,.42,i%2?S:0x7d769a).rotation.y=n(i)*.3;B(0,t+.26,0,.62,.14,.62,0x5e5878);O(.22,t*.5,.22,.1,.14,.05,0x5f8a6a);B(0,t*.65,.222,.09,.16,.01,0x7af6ff,1)}
+if(o==12){B(0,.32,0,.46,.56,.14,0x7d7a92);P(.62,.23,.12,0x7d7a92);part(g,G.s,0x7d7a92,0,.62,0,.23,.23,.08);B(0,.5,.08,.06,.26,.02,D);B(0,.54,.08,.2,.05,.02,D);O(0,.03,.34,.24,.09,.3,0x4a3a44);O(.24,.1,.1,.08,.1,.08,0x5f8a6a)}
+if(o==14){C(0,.55,0,.68,1.1,0x9a4a5c);C(0,.72,0,.5,.78,0xc4667a);C(0,.3,.34,.24,.58,0x1c1233);for(const x of[-.55,.55])B(x,.08,.35,.05,.18,.05,W);B(0,1.18,0,.03,.3,.03,D);B(.1,1.26,0,.18,.1,.02,Y,1)}
+if(o==15){O(0,.24,0,.44,.34,.42,0x3d303c);O(.28,.14,.2,.2,.18,.2,0x5a4a58);for(let i=0;i<5;i++){const a=i*1.26;C(Math.cos(a)*.22,.5+n(i)*.12,Math.sin(a)*.22,.09,.38+n(i)*.25,i%2?0xff7a3d:0xffb347,1).rotation.set(Math.sin(a)*.45,0,-Math.cos(a)*.45)}}
+if(o==16){B(0,.38,0,.82,.72,.72,0x6d6a80);for(const y of[.04,.74])B(0,y,0,.9,.1,.8,0x4a4766);B(0,.3,.37,.46,.34,.03,0x1c1233);for(let i=0;i<3;i++)C((i-1)*.12,.27+(i==1?.04:0),.39,.07,.22,i==1?Y:0xff7a3d,1);for(const x of[-.12,0,.12])B(x,.3,.41,.025,.34,.02,0x3b3355);B(.22,.98,-.14,.22,.42,.22,0x5e5878);B(.22,1.2,-.14,.28,.07,.28,0x4a4766)}
+if(o==30){P(.04,.85,.08,0x4a4266);for(let i=0;i<7;i++){const x=i?Math.cos(i)*.29:0,z=i?Math.sin(i)*.29:0;C(x,.24,z,.07,.34,0xd0d4e8);C(x,.4,z,.025,.08,0xff5d6c,1)}}
+if(o==33){P(.03,.8,.06,0x4a4266);P(.07,.3,.04,0x8b879f);for(let i=0;i<10;i++){const a=i*.628;C(Math.cos(a)*.36,.18,Math.sin(a)*.36,.05,.24,0xd0d4e8).rotation.set(-Math.sin(a)*.4,0,Math.cos(a)*.4)}}
+if(o==34||o==35){four((x,z)=>{B(x*.3,.72,z*.3,.11,1.44,.11,D);B(x*.3,1.72,z*.3,.07,.5,.07,W)});for(const e of[-.3,.3]){B(0,.7,e,.82,.05,.05,W).rotation.z=.9;B(e,.7,0,.05,.05,.82,W).rotation.x=.9;B(0,1.68,e,.7,.07,.06,W);B(e,1.68,0,.06,.07,.7,W)}B(0,1.46,0,.86,.1,.86,0xc08a58);C(0,2.16,0,.66,.42,0x9a3a4a);O(0,2.42,0,.06,.06,.06,Y,1);if(o==35){O(0,1.72,0,.24,.2,.26,0x8cbf68);for(const x of[-.09,.09]){O(x,1.77,.23,.035,.045,.03,0x221a30);C(x,1.97,0,.045,.17,0xfff3d0)}B(.3,1.85,0,.05,.45,.05,0xd0d4e8,1)}}
+if(o==36){P(.05,.78,.1,0x3b3355);for(let i=0;i<3;i++)P(.13+i*.07,.42-i*.03,.03,0xd0d4e8);P(.36,.68,.09,0x4ac29a);P(.42,.45,.04,0x7af0c0,1)}
+if(o==37){for(let i=0;i<8;i++){const a=i*.785;O(Math.cos(a)*.37,.07,Math.sin(a)*.37,.12,.09,.12,0x77738f)}for(let i=0;i<3;i++)B(0,.13+i*.02,0,.66,.11,.11,D).rotation.y=i*1.05;C(0,.42,0,.24,.55,0xff5a2a,1);C(.07,.38,.05,.14,.46,0xff9a2e,1);C(-.05,.33,.08,.1,.34,Y,1)}}
+/*HELPERS_START*/
+function mstep(m,x,z){const q=m.g.position,y=q.y,g=ground(x,z,y);if(g>y+(m.k==2||BIG(m.k)?1.1:.6))return null;const c=axial(x,z),ch=BIG(m.k)||m.k==7||m.k==12?1.8:.9;
+for(let L=Math.round(g/.5);L<=Math.floor((Math.max(g,y)+ch)/.5);L++)if(solid(c[0],c[1],L))return null;
+if(cell(c[0],c[1])[1]==31&&c.join()!=axial(q.x,q.z).join())return null;return[x,z,g]}
+function wallTo(x,z){const dx=p.x-x,dz=p.z-z,n=Math.ceil(Math.hypot(dx,dz)/.3),y=hero.position.y;for(let i=1;i<n;i++){const[a,b]=axial(x+dx*i/n,z+dz*i/n);for(const e of[.4,1])if(solid(a,b,Math.floor((y+e)/.5)))return true;const c=cell(a,b);if(c[1]==31&&Math.abs(c[0]*.5-y)<1.6)return true}return false}
+const _bx=new T.Box3();
+function mobHit(max){let best=null;for(const m of mobs){_bx.setFromObject(m.g).expandByScalar(.12);const pt=ray.ray.intersectBox(_bx,new T.Vector3());if(pt){const d=pt.distanceTo(ray.ray.origin);if(d<=max&&(!best||d<best.d))best={m,d,pt}}}return best}
+function clr(x,z){let n=free(x,z)?0:1;for(let i=0;i<6;i++){const a=i*1.0472;if(!free(x+Math.cos(a)*.22,z+Math.sin(a)*.22))n++}return n}
+/*HELPERS_END*/
+/*FINAL_START*/
+const TOOLS=['pick','ipick','spick','axe','shovel','hammer'],VERT=[46,48,53,54,55,56,57],VERTP=['ram','drill','observer','piston','hopper'];
+Object.assign(NAMES,{goo:'Sticky block',observer:'Observer'});
+BL[32]=['goo',0x7ed957];BID.goo=32;
+Object.assign(IC,{observer:['orb','#7af0c0','#fff','#2a6a60']});
+ART.observer='2a6a60 4 8 24 18|34304a 6 10 20 14|7af0c0 16 17 4|ffd34d 10 17 2|ffd34d 22 17 2|9aa0bc 13 24 6 2';
+Object.assign(MADE,{observer:53});DROP[53]=DROP[54]=['observer',1];DROP[38]=['glow',1];
+REC.push(['goo',2,{oil:1,hide:2}],['observer',1,{iron:2,stone:2,moon:1}]);
+const OH={1:1.65,2:.55,3:1.05,5:1.9,6:.65,7:2,8:2,9:.6,10:3,12:.9,13:1.2,14:1.2,15:.85,16:1.25,17:.6,18:.65,20:.8,21:.9,22:1.2,23:5.4,24:1.1,31:1.5,34:1.5,35:1.9,37:.6,44:1.2,45:1.2,46:.6,47:.6,48:.6,49:.9,51:.5,52:.5,53:.6,54:.6,55:.6,56:.6,57:.5,58:.7},HCAP=64,CCAP=960;
+Object.assign(NAMES,{ram:'Sticky piston',piston:'Piston',hopper:'Hopper',crate:'Storage crate'});
+Object.assign(IC,{piston:1,hopper:1,crate:1});
+Object.assign(ART,{ram:'6e4a35 1 8 13 20|8b879f 14 15 10 6|7ed957 23 7 7 22|4a4266 3 12 9 3|4a4266 3 21 9 3|c8ffa0 24 9 2 4',piston:'6e4a35 1 8 13 20|8b879f 14 15 10 6|b57a48 23 7 7 22|4a4266 3 12 9 3|4a4266 3 21 9 3',hopper:'5e5878 3 5 29 5 29 9 19 17 19 29 13 29 13 17 3 9|d0d4e8 3 5 26 4|1c1233 7 7 18 2|ffd34d 3 4 3 5|ffd34d 26 4 3 5',crate:'a9784f 3 8 26 20|8a5a3a 3 8 26 4|6e4a35 3 15 26 2|ffd34d 14 14 4 5|6e4a35 3 22 26 2'});
+Object.assign(MADE,{piston:55,hopper:57,crate:58});Object.assign(DROP,{55:['piston',1],56:['piston',1],57:['hopper',1],58:['crate',1]});
+REC.push(['piston',1,{iron:2,stone:3,wood:2}],['hopper',1,{iron:3,stone:2}],['crate',1,{wood:6,iron:1}]);
+// Hopper / crate contents live in slot 4 of the part, written like "wood:3,stone:5".
+const hget=e=>{const o={};if(e&&typeof e[4]=='string'&&e[4])for(const t of e[4].split(',')){const[i,n]=t.split(':');if(i&&+n>0)o[i]=+n}return o},hcnt=o=>Object.values(o).reduce((a,b)=>a+b,0);
+function hset(k,e,o){const v=e.slice();while(v.length<5)v.push(0);v[3]=1;v[4]=Object.entries(o).filter(x=>x[1]>0).map(x=>x[0]+':'+x[1]).join(',');we(k,v)}
+// Hopper: sucks up dropped items in its cell, then hands one item per tick to the hopper or crate it faces. A powered hopper is locked.
+function hopTick(k,e,pow){if(pow)return;const[q,r]=k.split(',').map(Number),[x,z]=pos(q,r),y0=e[0]*.5,c=hget(e);let n=hcnt(c),ch=false;
+for(const key in save.d){if(n>=HCAP)break;const d=save.d[key];if(Math.hypot(d.x-x,d.z-z)>.62||d.y<y0-.5||d.y>y0+1.6)continue;const t=Math.min(d.n,HCAP-n);c[d.i]=(c[d.i]||0)+t;n+=t;ch=true;if(t>=d.n){delete save.d[key];if(net)net.ref.child('d/'+key).remove()}else{d.n-=t;if(net)net.ref.child('d/'+key).set(d)}}
+const dr=e[2]||0;if(dr<6&&n>0){const[a,b]=NB[dr],nk=(q+a)+','+(r+b),ne=save.e[nk];if(ne&&(ne[1]==57||ne[1]==58)&&Math.abs(ne[0]-e[0])<2){const tc=hget(ne);if(hcnt(tc)<(ne[1]==58?CCAP:HCAP)){const it=Object.keys(c).find(i=>c[i]>0);c[it]--;tc[it]=(tc[it]||0)+1;hset(nk,ne,tc);ch=true}}}
+if(ch)hset(k,save.e[k]||e,c)}
+function bin(k,t){const e=save.e[k],c=hget(e),cap=t==58?CCAP:HCAP,it=p.sel;
+if(it&&has(it)&&!save.creative){const room=cap-hcnt(c),n=Math.min(p.inv[it],room);if(n<=0)return say('It is full.');p.inv[it]-=n;c[it]=(c[it]||0)+n;hset(k,e,c);hud();return say('Stored '+n+' '+NAMES[it])}
+const all=Object.keys(c);if(!all.length)return say((t==58?'Crate':'Hopper')+' is empty. Tap with an item selected to store it.');let n=0;for(const i of all){give(i,c[i]);n+=c[i]}hset(k,e,{});say('Took '+n+' item'+(n>1?'s':''))}
+/*FINAL_END*/
+lobby();
+</script>
